@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elite Suito Trainer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --bg2: #13131f;
+      --bg3: #1a1a2e;
+      --card: #1e1e32;
+      --border: #2a2a45;
+      --accent: #e85d04;
+      --accent2: #ff6b35;
+      --blue: #4361ee;
+      --green: #2dc653;
+      --yellow: #ffd60a;
+      --red: #ef233c;
+      --purple: #9b5de5;
+      --text: #e8e8f0;
+      --text2: #9999bb;
+      --text3: #555577;
+      --z1: #555577;
+      --z2: #4361ee;
+      --z3: #2dc653;
+      --z4ss: #ffd60a;
+      --z4: #f9844a;
+      --z5: #ef233c;
+      --z6: #9b5de5;
+      --z7: #ff006e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ===== SETUP SCREEN ===== */
+    #screen-setup { align-items: center; justify-content: center; padding: 2rem; background: radial-gradient(ellipse at top, #1a0a2e 0%, var(--bg) 60%); }
+    .setup-card { background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem; padding: 2.5rem; width: 100%; max-width: 480px; }
+    .logo { text-align: center; margin-bottom: 2rem; }
+    .logo .logo-icon { font-size: 4rem; display: block; margin-bottom: .5rem; }
+    .logo h1 { font-size: 1.8rem; font-weight: 700; color: var(--accent2); letter-spacing: -0.5px; }
+    .logo p { color: var(--text2); font-size: .9rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: .8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .5rem; }
+    .form-group input, .form-group select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: .75rem; padding: .75rem 1rem; color: var(--text); font-size: 1rem; transition: border-color .2s; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+    .ftp-display { text-align: center; font-size: 2.5rem; font-weight: 800; color: var(--accent2); margin: .25rem 0; }
+    .ftp-unit { color: var(--text2); font-size: .9rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .85rem 1.75rem; border: none; border-radius: .85rem; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all .2s; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(232,93,4,.35); }
+    .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-blue { background: var(--blue); color: white; }
+    .btn-blue:hover { opacity: .9; }
+    .btn-green { background: var(--green); color: white; }
+    .btn-green:hover { opacity: .9; }
+    .btn-red { background: var(--red); color: white; }
+    .btn-danger { background: #3a1a1a; color: var(--red); border: 1px solid var(--red); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: .5rem 1rem; font-size: .85rem; }
+    .btn-lg { padding: 1rem 2.5rem; font-size: 1.15rem; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+    .connection-status { display: flex; align-items: center; gap: .75rem; padding: 1rem; background: var(--bg3); border-radius: .85rem; border: 1px solid var(--border); margin-bottom: 1.25rem; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.disconnected { background: var(--text3); }
+    .status-dot.connecting { background: var(--yellow); animation: pulse-dot 1s infinite; }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+    .strava-section { background: #fc4c02; border-radius: .85rem; padding: 1rem; display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+    .strava-logo { font-size: 1.5rem; }
+    .strava-info h4 { font-size: .9rem; font-weight: 600; color: white; }
+    .strava-info p { font-size: .75rem; color: rgba(255,255,255,.8); }
+    .hint { font-size: .75rem; color: var(--text3); margin-top: .35rem; }
+
+    /* ===== WORKOUT SELECT ===== */
+    #screen-select { padding: 0; }
+    .select-header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .select-header h2 { font-size: 1.3rem; flex: 1; }
+    .workout-grid { padding: 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .workout-card { background: var(--card); border: 2px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; cursor: pointer; transition: all .2s; position: relative; overflow: hidden; }
+    .workout-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+    .workout-card.selected { border-color: var(--accent); background: #1f1020; }
+    .workout-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 1.25rem 1.25rem 0 0; }
+    .workout-card.diff-1::before { background: var(--z2); }
+    .workout-card.diff-2::before { background: var(--z4ss); }
+    .workout-card.diff-3::before { background: var(--z5); }
+    .workout-card.diff-4::before { background: var(--z6); }
+    .wc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: .75rem; }
+    .wc-name { font-size: 1.05rem; font-weight: 700; }
+    .wc-badge { font-size: .7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 99px; text-transform: uppercase; letter-spacing: .5px; }
+    .badge-endurance { background: rgba(67,97,238,.2); color: var(--blue); }
+    .badge-sweetspot { background: rgba(255,214,10,.15); color: var(--yellow); }
+    .badge-threshold { background: rgba(249,132,74,.2); color: #f9844a; }
+    .badge-vo2max { background: rgba(239,35,60,.2); color: var(--red); }
+    .badge-sprint { background: rgba(155,93,229,.2); color: var(--purple); }
+    .badge-custom { background: rgba(45,198,83,.2); color: var(--green); }
+    .wc-desc { font-size: .82rem; color: var(--text2); margin-bottom: 1rem; line-height: 1.5; }
+    .wc-stats { display: flex; gap: 1rem; }
+    .wc-stat { font-size: .8rem; }
+    .wc-stat span { display: block; color: var(--text3); font-size: .7rem; text-transform: uppercase; letter-spacing: .5px; }
+    .wc-stat strong { color: var(--text); }
+    .wc-preview { height: 50px; margin-top: 1rem; border-radius: .5rem; overflow: hidden; }
+    canvas.profile-canvas { width: 100%; height: 100%; }
+
+    /* ===== PRE-WORKOUT ===== */
+    #screen-prestart { padding: 0; }
+    .prestart-layout { display: grid; grid-template-columns: 1fr 380px; flex: 1; }
+    .prestart-main { padding: 1.5rem; border-right: 1px solid var(--border); overflow-y: auto; }
+    .prestart-sidebar { padding: 1.5rem; overflow-y: auto; }
+    .section-title { font-size: .75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .75rem; font-weight: 600; }
+    .big-profile { height: 180px; background: var(--bg3); border-radius: 1rem; overflow: hidden; margin-bottom: 1.5rem; position: relative; }
+    .interval-list { display: flex; flex-direction: column; gap: .5rem; max-height: 280px; overflow-y: auto; }
+    .interval-row { display: flex; align-items: center; gap .75rem; padding: .6rem .85rem; background: var(--bg3); border-radius: .65rem; font-size: .85rem; }
+    .interval-color { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-right: .5rem; }
+    .interval-name { flex: 1; font-weight: 500; }
+    .interval-dur { color: var(--text2); }
+    .interval-watts { font-weight: 700; color: var(--accent2); margin-left: auto; }
+    .toggle-row { display: flex; align-items: center; gap .75rem; padding: .85rem 1rem; background: var(--bg3); border-radius: .85rem; margin-bottom: .75rem; cursor: pointer; }
+    .toggle-row .toggle-info { flex: 1; padding-left: .75rem; }
+    .toggle-row .toggle-info h4 { font-size: .9rem; font-weight: 600; }
+    .toggle-row .toggle-info p { font-size: .78rem; color: var(--text2); }
+    .toggle { width: 44px; height: 24px; background: var(--bg); border: 2px solid var(--border); border-radius: 99px; position: relative; transition: all .2s; flex-shrink: 0; }
+    .toggle.on { background: var(--accent); border-color: var(--accent); }
+    .toggle::after { content: ''; width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
+    .toggle.on::after { transform: translateX(20px); }
+    .settings-card { background: var(--bg3); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+    .settings-card label { font-size: .8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: .75rem; }
+    .slider-row { display: flex; align-items: center; gap .75rem; }
+    input[type=range] { -webkit-appearance: none; flex: 1; height: 6px; background: var(--bg); border-radius: 99px; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--accent2); border-radius: 50%; cursor: pointer; border: 2px solid white; }
+    .slider-value { font-weight: 700; font-size: 1.1rem; color: var(--accent2); min-width: 50px; text-align: right; }
+    .workout-summary { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1rem; }
+    .summary-stat { background: var(--bg3); border-radius: .85rem; padding: .85rem; text-align: center; }
+    .summary-stat .val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .summary-stat .lbl { font-size: .7rem; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; }
+
+    /* ===== TRAINING SCREEN ===== */
+    #screen-training { background: var(--bg); overflow: hidden; height: 100vh; }
+    .training-layout { display: grid; grid-template-rows: auto auto 1fr auto; height: 100vh; }
+    .training-topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: .6rem 1.25rem; display: flex; align-items: center; gap 1rem; }
+    .tb-workout-name { font-size: .9rem; font-weight: 700; color: var(--accent2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tb-time { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tb-time.elapsed { color: var(--text2); }
+    .tb-sep { color: var(--text3); padding: 0 .4rem; }
+    .tb-status { display: flex; align-items: center; gap: .5rem; }
+    .status-pill { padding: .25rem .7rem; border-radius: 99px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .status-pill.erg { background: rgba(232,93,4,.2); color: var(--accent2); border: 1px solid rgba(232,93,4,.4); }
+    .status-pill.paused { background: rgba(255,214,10,.15); color: var(--yellow); border: 1px solid rgba(255,214,10,.3); }
+    .status-pill.sim { background: rgba(67,97,238,.2); color: var(--blue); border: 1px solid rgba(67,97,238,.4); }
+
+    /* Strip timeline */
+    .interval-strip { height: 48px; position: relative; background: var(--bg3); border-bottom: 1px solid var(--border); }
+    .interval-strip canvas { width: 100%; height: 100%; display: block; }
+
+    /* Main dashboard */
+    .training-main { display: grid; grid-template-columns: 280px 1fr 280px; gap: 1rem; padding: 1rem; overflow: hidden; }
+    .tm-left, .tm-right { display: flex; flex-direction: column; gap: .75rem; }
+
+    /* Power display */
+    .power-card { background: var(--card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; text-align: center; position: relative; overflow: hidden; }
+    .power-card::before { content: ''; position: absolute; inset: 0; border-radius: 1.25rem; opacity: .05; pointer-events: none; }
+    .power-label { font-size: .72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .25rem; }
+    .power-value { font-size: 4.5rem; font-weight: 900; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+    .power-unit { font-size: .9rem; color: var(--text2); margin-top: .15rem; }
+    .power-zone-bar { height: 4px; border-radius: 99px; margin-top: .75rem; transition: background .5s; }
+    .target-row { display: flex; align-items: center; justify-content: space-between; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--border); }
+    .target-info { text-align: left; }
+    .target-info .tval { font-size: 1.2rem; font-weight: 700; color: var(--accent2); }
+    .target-info .tlbl { font-size: .7rem; color: var(--text3); }
+    .delta-badge { font-size: .85rem; font-weight: 700; padding: .2rem .6rem; border-radius: .4rem; }
+    .delta-badge.over { background: rgba(239,35,60,.2); color: var(--red); }
+    .delta-badge.under { background: rgba(67,97,238,.2); color: var(--blue); }
+    .delta-badge.ok { background: rgba(45,198,83,.15); color: var(--green); }
+
+    /* Zone name display */
+    .zone-card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: .85rem 1rem; display: flex; align-items: center; gap: .75rem; }
+    .zone-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .zone-name { font-weight: 700; font-size: .9rem; }
+    .zone-range { font-size: .75rem; color: var(--text2); }
+
+    /* Metrics */
+    .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; text-align: center; }
+    .metric-label { font-size: .68rem; color: var(--text3); text-transform: uppercase; letter-spacing: .8px; margin-bottom: .25rem; }
+    .metric-value { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .metric-value.cadence { color: var(--blue); }
+    .metric-value.speed { color: var(--green); }
+    .metric-value.hr { color: var(--red); }
+    .metric-value.calories { color: var(--yellow); }
+    .metric-unit { font-size: .75rem; color: var(--text3); }
+
+    /* Center - interval progress */
+    .tm-center { display: flex; flex-direction: column; gap: .75rem; overflow: hidden; }
+    .interval-card { background: var(--card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; }
+    .ic-header { display: flex; align-items: center; gap .75rem; margin-bottom .75rem; }
+    .ic-num { font-size: .75rem; color: var(--text3); }
+    .ic-name { font-size: 1.05rem; font-weight: 700; flex: 1; }
+    .ic-total-time { font-size: .9rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+    .progress-wrap { position: relative; height: 12px; background: var(--bg3); border-radius: 99px; overflow: hidden; margin-bottom: .5rem; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width .3s; }
+    .progress-times { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+    .next-interval { display: flex; align-items: center; gap: .5rem; padding: .6rem .85rem; background: var(--bg3); border-radius: .65rem; font-size: .82rem; }
+    .next-label { color: var(--text3); }
+    .next-name { font-weight: 600; }
+    .next-power { color: var(--accent2); margin-left: auto; font-weight: 700; }
+
+    /* Chart card */
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1rem; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .chart-card h4 { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: .5rem; }
+    .chart-wrap { flex: 1; min-height: 0; position: relative; }
+    .chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+    /* Bottom bar */
+    .training-bottom { background: var(--bg2); border-top: 1px solid var(--border); padding: .75rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
+    .ftp-factor-row { display: flex; align-items: center; gap: .75rem; flex: 1; }
+    .ftp-factor-label { font-size: .75rem; color: var(--text2); white-space: nowrap; }
+    .ftp-factor-val { font-size: 1rem; font-weight: 800; color: var(--accent2); min-width: 45px; text-align: center; }
+    .ftp-factor-watts { font-size: .75rem; color: var(--text3); min-width: 80px; }
+    .tb-controls { display: flex; gap: .5rem; }
+
+    /* ===== SUMMARY SCREEN ===== */
+    #screen-summary { padding: 0; overflow: hidden; }
+    .summary-layout { display: grid; grid-template-columns: 1fr 380px; height: 100%; overflow: hidden; }
+    .summary-main { padding: 1.5rem; overflow-y: auto; }
+    .summary-sidebar { padding: 1.5rem; border-left: 1px solid var(--border); overflow-y: auto; background: var(--bg2); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+    .stat-box { background: var(--card); border-radius: 1rem; padding: 1rem; text-align: center; }
+    .stat-box .sv { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .stat-box .sl { font-size: .7rem; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; }
+    .interval-result-list { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; }
+    .ir-row { display: flex; align-items: center; gap: .75rem; padding: .6rem .85rem; background: var(--card); border-radius: .75rem; font-size: .82rem; }
+    .ir-bar-wrap { flex: 1; height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+    .ir-bar-actual { height: 100%; border-radius: 99px; }
+    .ir-target { color: var(--text3); font-size: .78rem; min-width: 55px; text-align: right; }
+    .ir-actual { font-weight: 700; min-width: 55px; text-align: right; }
+    .screenshot-wrap { background: var(--bg3); border-radius: 1rem; padding: 1rem; margin-bottom: 1rem; }
+    #screenshot-target { background: var(--bg2); border-radius: .85rem; padding: 1rem; }
+    .strava-upload-btn { background: #fc4c02; color: white; border: none; border-radius: .85rem; padding: .9rem 1.5rem; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: .75rem; width: 100%; justify-content: center; transition: opacity .2s; }
+    .strava-upload-btn:hover { opacity: .9; }
+    .strava-upload-btn:disabled { opacity: .4; }
+    .upload-status { margin-top: .75rem; padding: .75rem; border-radius: .65rem; font-size: .85rem; display: none; }
+    .upload-status.success { background: rgba(45,198,83,.15); color: var(--green); border: 1px solid rgba(45,198,83,.3); }
+    .upload-status.error { background: rgba(239,35,60,.15); color: var(--red); border: 1px solid rgba(239,35,60,.3); }
+
+    /* ===== SHARED HEADER ===== */
+    .screen-header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .screen-header h2 { font-size: 1.2rem; font-weight: 700; flex: 1; }
+
+    /* ===== UTILITY ===== */
+    .flex { display: flex; }
+    .gap-1 { gap: .5rem; }
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .text-sm { font-size: .85rem; }
+    .text-muted { color: var(--text2); }
+    .text-center { text-align: center; }
+    .hidden { display: none !important; }
+    .alert { padding: .75rem 1rem; border-radius: .65rem; font-size: .85rem; margin-bottom .75rem; }
+    .alert-warn { background: rgba(255,214,10,.1); color: var(--yellow); border: 1px solid rgba(255,214,10,.25); }
+    .alert-info { background: rgba(67,97,238,.1); color: var(--blue); border: 1px solid rgba(67,97,238,.25); }
+    .sep { color: var(--text3); }
+
+    @media (max-width: 900px) {
+      .training-main { grid-template-columns: 1fr 1fr; }
+      .tm-center { display: none; }
+      .prestart-layout { grid-template-columns: 1fr; }
+      .summary-layout { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .training-main { grid-template-columns: 1fr; }
+      .tm-right { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======================= SETUP SCREEN ======================= -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-card">
+    <div class="logo">
+      <span class="logo-icon">🚴</span>
+      <h1>Elite Suito Trainer</h1>
+      <p>Slimme intervaltraining met live feedback</p>
+    </div>
+
+    <div id="bt-status" class="connection-status">
+      <div class="status-dot disconnected" id="bt-dot"></div>
+      <div>
+        <strong id="bt-status-text">Niet verbonden</strong>
+        <div class="hint" id="bt-hint">Klik om verbinding te maken met je Elite Suito</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.75rem;margin-bottom:1.25rem;">
+      <button class="btn btn-blue btn-full" id="btn-connect" onclick="connectBluetooth()">
+        🔵 Verbinden met trainer
+      </button>
+      <button class="btn btn-secondary" id="btn-sim" onclick="enableSimulation()" title="Simulatiemodus (zonder trainer)">
+        🎮
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label>FTP — Functional Threshold Power</label>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <input type="range" id="ftp-slider" min="100" max="500" value="250" step="5" oninput="updateFTP(this.value)" style="flex:1;">
+        <div>
+          <div class="ftp-display" id="ftp-display">250</div>
+          <div class="ftp-unit">watt</div>
+        </div>
+      </div>
+      <p class="hint">Stel je huidige FTP in. Dit bepaalt alle trainingsintensiteiten.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">Strava Integratie (optioneel)</div>
+    <div class="strava-section">
+      <div class="strava-logo">🟠</div>
+      <div class="strava-info">
+        <h4>Strava koppeling</h4>
+        <p>Upload je training automatisch na afloop</p>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Strava Access Token</label>
+      <input type="password" id="strava-token" placeholder="Plak hier je Strava access token" oninput="saveStravaToken(this.value)" value="">
+      <p class="hint">Haal je token op via <a href="https://www.strava.com/settings/api" target="_blank" style="color:var(--accent2);">strava.com/settings/api</a> → maak een app → kopieer access token met activiteits-scope.</p>
+    </div>
+    <div class="form-group">
+      <label>Strava Client ID</label>
+      <input type="text" id="strava-client-id" placeholder="bv. 12345" oninput="app.stravaClientId=this.value" value="">
+    </div>
+    <div class="form-group">
+      <label>Strava Client Secret</label>
+      <input type="password" id="strava-client-secret" placeholder="bv. abc123..." oninput="app.stravaClientSecret=this.value" value="">
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="stravaOAuth()" style="margin-bottom:1rem;">🔗 OAuth verbinden met Strava</button>
+
+    <div class="divider"></div>
+
+    <button class="btn btn-primary btn-full btn-lg" onclick="goToWorkoutSelect()" id="btn-start">
+      Kies een training →
+    </button>
+
+    <div class="alert alert-info mt-2">
+      ⚠️ Web Bluetooth vereist Chrome/Edge op HTTPS of localhost. Gebruik <code>python3 -m http.server</code> om lokaal te serveren.
+    </div>
+  </div>
+</div>
+
+<!-- ======================= WORKOUT SELECT ======================= -->
+<div id="screen-select" class="screen">
+  <div class="screen-header">
+    <button class="btn btn-secondary btn-sm" onclick="goTo('setup')">← Terug</button>
+    <h2>Kies een training</h2>
+    <span class="text-sm text-muted" id="ftp-badge">FTP: 250W</span>
+  </div>
+  <div class="workout-grid" id="workout-grid"></div>
+  <div style="padding:1.25rem 1.5rem;border-top:1px solid var(--border);background:var(--bg2);display:flex;justify-content:flex-end;">
+    <button class="btn btn-primary btn-lg" onclick="goToPrestart()" id="btn-to-prestart" disabled>
+      Voorbereiding →
+    </button>
+  </div>
+</div>
+
+<!-- ======================= PRE-WORKOUT ======================= -->
+<div id="screen-prestart" class="screen">
+  <div class="screen-header">
+    <button class="btn btn-secondary btn-sm" onclick="goTo('select')">← Trainingen</button>
+    <h2 id="prestart-title">Training</h2>
+    <button class="btn btn-primary btn-lg" onclick="startTraining()">Start training 🚀</button>
+  </div>
+  <div class="prestart-layout" style="flex:1;overflow:hidden;">
+    <div class="prestart-main">
+      <div class="section-title">Vermogensprofiel</div>
+      <div class="big-profile">
+        <canvas id="big-profile-canvas"></canvas>
+      </div>
+      <div class="section-title">Intervallen</div>
+      <div class="interval-list" id="interval-list"></div>
+    </div>
+    <div class="prestart-sidebar">
+      <div class="section-title">Training samenvatting</div>
+      <div class="workout-summary" id="workout-summary"></div>
+
+      <div class="section-title mt-2">Opties</div>
+      <div class="toggle-row" onclick="toggleWarmup()">
+        <div class="toggle" id="toggle-warmup" style="flex-shrink:0;"></div>
+        <div class="toggle-info">
+          <h4>🔥 Warming-up (10 min)</h4>
+          <p>Geleidelijk opbouwen naar 55% FTP</p>
+        </div>
+      </div>
+      <div class="toggle-row" onclick="toggleCooldown()">
+        <div class="toggle on" id="toggle-cooldown" style="flex-shrink:0;"></div>
+        <div class="toggle-info">
+          <h4>❄️ Cooling down (5 min)</h4>
+          <p>Rustig afbouwen naar 40% FTP</p>
+        </div>
+      </div>
+
+      <div class="section-title mt-2">FTP Correctiefactor</div>
+      <div class="settings-card">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <input type="range" id="pre-ftp-factor" min="80" max="120" value="100" step="1" oninput="updatePreFTPFactor(this.value)" style="flex:1;">
+          <div class="slider-value" id="pre-ftp-factor-val">100%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text3);margin-top:.35rem;">
+          <span>😓 Slechte dag</span>
+          <span>😎 Goede dag</span>
+        </div>
+        <div style="font-size:.8rem;color:var(--text2);margin-top:.5rem;text-align:center;" id="pre-effective-watts">Effectief: 250W op threshold</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= TRAINING SCREEN ======================= -->
+<div id="screen-training" class="screen">
+  <div class="training-layout">
+    <!-- Top bar -->
+    <div class="training-topbar">
+      <div class="tb-workout-name" id="tb-workout-name">Training</div>
+      <div class="tb-status">
+        <span class="status-pill" id="mode-pill">ERG</span>
+      </div>
+      <div style="display:flex;gap:.25rem;align-items:center;">
+        <span class="tb-time elapsed" id="tb-elapsed">00:00</span>
+        <span class="tb-sep">/</span>
+        <span class="tb-time" id="tb-total">00:00</span>
+      </div>
+    </div>
+
+    <!-- Interval strip -->
+    <div class="interval-strip">
+      <canvas id="strip-canvas"></canvas>
+    </div>
+
+    <!-- Main training dashboard -->
+    <div class="training-main">
+      <!-- Left: Power -->
+      <div class="tm-left">
+        <div class="power-card">
+          <div class="power-label">Vermogen</div>
+          <div class="power-value" id="t-power">0</div>
+          <div class="power-unit">watt</div>
+          <div class="power-zone-bar" id="t-zone-bar"></div>
+          <div class="target-row">
+            <div class="target-info">
+              <div class="tval" id="t-target-val">250W</div>
+              <div class="tlbl">Doelstelling</div>
+            </div>
+            <div class="delta-badge ok" id="t-delta">±0W</div>
+          </div>
+        </div>
+        <div class="zone-card">
+          <div class="zone-dot" id="t-zone-dot"></div>
+          <div>
+            <div class="zone-name" id="t-zone-name">Z4 Threshold</div>
+            <div class="zone-range" id="t-zone-range">95–105% FTP</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+          <div class="metric-card">
+            <div class="metric-label">Cadans</div>
+            <div class="metric-value cadence" id="t-cadence">0</div>
+            <div class="metric-unit">rpm</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Snelheid</div>
+            <div class="metric-value speed" id="t-speed">0.0</div>
+            <div class="metric-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Interval progress + live chart -->
+      <div class="tm-center">
+        <div class="interval-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+            <div>
+              <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;" id="t-interval-num">Interval 1/5</div>
+              <div style="font-size:1.1rem;font-weight:700;" id="t-interval-name">Warming-up</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;" id="t-interval-remain">10:00</div>
+              <div style="font-size:.7rem;color:var(--text3);">resterend</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="t-interval-progress" style="width:0%;background:var(--accent);"></div>
+          </div>
+          <div class="progress-times">
+            <span id="t-interval-elapsed">0:00</span>
+            <span id="t-interval-total">10:00</span>
+          </div>
+        </div>
+
+        <div class="interval-card" id="next-interval-card">
+          <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.35rem;">Volgend</div>
+          <div style="display:flex;align-items:center;gap:.75rem;">
+            <div class="zone-dot" id="t-next-dot" style="width:10px;height:10px;border-radius:50%;flex-shrink:0;"></div>
+            <span style="font-weight:600;" id="t-next-name">Sweet Spot</span>
+            <span style="margin-left:auto;color:var(--accent2);font-weight:700;" id="t-next-watts">225W</span>
+            <span style="color:var(--text3);font-size:.8rem;" id="t-next-dur">20:00</span>
+          </div>
+        </div>
+
+        <!-- Live chart -->
+        <div class="chart-card">
+          <h4>Live Vermogen (laatste 90 sec)</h4>
+          <div class="chart-wrap">
+            <canvas id="live-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: more metrics + total progress -->
+      <div class="tm-right">
+        <div class="metric-card">
+          <div class="metric-label">Hartslag</div>
+          <div class="metric-value hr" id="t-hr">—</div>
+          <div class="metric-unit">bpm</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Calorieën</div>
+          <div class="metric-value calories" id="t-calories">0</div>
+          <div class="metric-unit">kcal</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Afstand</div>
+          <div class="metric-value speed" id="t-distance">0.0</div>
+          <div class="metric-unit">km</div>
+        </div>
+        <div class="interval-card" style="flex:1;">
+          <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.5rem;">Trainingsvoortgang</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="t-total-progress" style="width:0%;background:var(--blue);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2);margin-top:.25rem;font-variant-numeric:tabular-nums;">
+            <span id="t-total-elapsed">0:00</span>
+            <span id="t-total-remain-lbl">Resterend</span>
+          </div>
+          <!-- NP / IF display -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem;">
+            <div style="text-align:center;background:var(--bg3);border-radius:.5rem;padding:.5rem;">
+              <div style="font-size:1.1rem;font-weight:800;" id="t-np">0</div>
+              <div style="font-size:.65rem;color:var(--text3);">NP (W)</div>
+            </div>
+            <div style="text-align:center;background:var(--bg3);border-radius:.5rem;padding:.5rem;">
+              <div style="font-size:1.1rem;font-weight:800;" id="t-if">0.00</div>
+              <div style="font-size:.65rem;color:var(--text3);">IF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="training-bottom">
+      <div class="ftp-factor-row">
+        <span class="ftp-factor-label">FTP factor:</span>
+        <input type="range" id="ftp-factor-slider" min="80" max="120" value="100" step="1" oninput="updateFTPFactor(this.value)" style="flex:1;">
+        <span class="ftp-factor-val" id="ftp-factor-val">100%</span>
+        <span class="ftp-factor-watts" id="ftp-factor-watts"></span>
+      </div>
+      <div class="tb-controls">
+        <button class="btn btn-secondary btn-sm" id="btn-pause" onclick="pauseTraining()">⏸ Pauze</button>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-resume" onclick="resumeTraining()">▶ Hervat</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmStop()">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= SUMMARY SCREEN ======================= -->
+<div id="screen-summary" class="screen">
+  <div class="screen-header">
+    <button class="btn btn-secondary btn-sm" onclick="goTo('setup')">🏠 Home</button>
+    <h2>Training afgerond 🎉</h2>
+    <button class="btn btn-blue btn-sm" onclick="goToWorkoutSelect()">Nieuwe training</button>
+  </div>
+  <div class="summary-layout" style="flex:1;">
+    <div class="summary-main">
+      <div class="section-title">Samenvatting</div>
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div class="section-title">Intervallen — Doel vs Werkelijk</div>
+      <div class="interval-result-list" id="interval-results"></div>
+
+      <div class="section-title">Vermogensgrafiek</div>
+      <div style="background:var(--card);border-radius:1.25rem;padding:1rem;height:220px;position:relative;" id="screenshot-target">
+        <canvas id="summary-chart"></canvas>
+      </div>
+    </div>
+    <div class="summary-sidebar">
+      <div class="section-title">Export</div>
+
+      <button class="strava-upload-btn" id="btn-strava-upload" onclick="uploadToStrava()">
+        <span style="font-size:1.3rem;">🟠</span> Upload naar Strava
+      </button>
+      <div class="upload-status" id="upload-status"></div>
+
+      <div class="divider"></div>
+
+      <button class="btn btn-secondary btn-full" onclick="downloadTCX()" style="margin-bottom:.75rem;">
+        ⬇️ Download TCX bestand
+      </button>
+      <button class="btn btn-secondary btn-full" onclick="takeScreenshot()">
+        📸 Screenshot opslaan
+      </button>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Zones verdeling</div>
+      <div style="height:180px;position:relative;">
+        <canvas id="zones-chart"></canvas>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-title">Trainer notities</div>
+      <textarea id="workout-notes" placeholder="Hoe voelde de training?" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:.75rem;padding:.75rem;color:var(--text);font-size:.85rem;resize:vertical;min-height:80px;font-family:inherit;"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================================================================
+// WORKOUT LIBRARY
+// ===================================================================
+const WORKOUTS = [
+  {
+    id: 'endurance-60',
+    name: 'Endurance Base',
+    desc: '60 min rustige duurtraining op comfortabele intensiteit. Ideaal voor herstel of lange-afstand basis.',
+    difficulty: 1,
+    type: 'endurance',
+    tss: 52,
+    baseIntervals: [
+      { name: 'Endurance', duration: 40*60, power: 0.65, type: 'work' }
+    ]
+  },
+  {
+    id: 'sweetspot-2x20',
+    name: 'Sweet Spot 2×20',
+    desc: 'Twee blokken van 20 minuten op sweet spot (88–93% FTP). Beste return-on-investment voor opbouw.',
+    difficulty: 2,
+    type: 'sweetspot',
+    tss: 85,
+    baseIntervals: [
+      { name: 'Sweet Spot', duration: 20*60, power: 0.90, type: 'work' },
+      { name: 'Herstel', duration:  5*60, power: 0.55, type: 'rest' },
+      { name: 'Sweet Spot', duration: 20*60, power: 0.90, type: 'work' }
+    ]
+  },
+  {
+    id: 'sweetspot-3x12',
+    name: 'Sweet Spot 3×12',
+    desc: 'Drie blokken van 12 minuten sweet spot. Goed als opbouw naar 2×20.',
+    difficulty: 2,
+    type: 'sweetspot',
+    tss: 72,
+    baseIntervals: [
+      { name: 'Sweet Spot', duration: 12*60, power: 0.90, type: 'work' },
+      { name: 'Herstel', duration:  4*60, power: 0.55, type: 'rest' },
+      { name: 'Sweet Spot', duration: 12*60, power: 0.90, type: 'work' },
+      { name: 'Herstel', duration:  4*60, power: 0.55, type: 'rest' },
+      { name: 'Sweet Spot', duration: 12*60, power: 0.90, type: 'work' }
+    ]
+  },
+  {
+    id: 'threshold-3x10',
+    name: 'Threshold 3×10',
+    desc: 'Drie blokken van 10 minuten op FTP. Ontwikkelt lactaatdrempel en mentale hardheid.',
+    difficulty: 3,
+    type: 'threshold',
+    tss: 88,
+    baseIntervals: [
+      { name: 'Threshold', duration: 10*60, power: 1.00, type: 'work' },
+      { name: 'Herstel',   duration:  5*60, power: 0.55, type: 'rest' },
+      { name: 'Threshold', duration: 10*60, power: 1.00, type: 'work' },
+      { name: 'Herstel',   duration:  5*60, power: 0.55, type: 'rest' },
+      { name: 'Threshold', duration: 10*60, power: 1.00, type: 'work' }
+    ]
+  },
+  {
+    id: 'vo2max-6x5',
+    name: 'VO2Max 6×5 min',
+    desc: '6 harde blokken van 5 minuten op 110% FTP. Vergroot VO2Max en anaerobe capaciteit.',
+    difficulty: 3,
+    type: 'vo2max',
+    tss: 95,
+    baseIntervals: [
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: 'VO2Max', duration: 5*60, power: 1.10, type: 'work' }
+    ]
+  },
+  {
+    id: 'pyramid',
+    name: 'Piramide 1-2-3-4-3-2-1',
+    desc: 'Oplopende en aflopende intervallen op 110% FTP. Mentaal stimulerend door veranderende duur.',
+    difficulty: 3,
+    type: 'vo2max',
+    tss: 78,
+    baseIntervals: [
+      { name: '1 min', duration:  1*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 1*60, power: 0.50, type: 'rest' },
+      { name: '2 min', duration:  2*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 2*60, power: 0.50, type: 'rest' },
+      { name: '3 min', duration:  3*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: '4 min', duration:  4*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 4*60, power: 0.50, type: 'rest' },
+      { name: '3 min', duration:  3*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 3*60, power: 0.50, type: 'rest' },
+      { name: '2 min', duration:  2*60, power: 1.10, type: 'work' },
+      { name: 'Herstel', duration: 2*60, power: 0.50, type: 'rest' },
+      { name: '1 min', duration:  1*60, power: 1.10, type: 'work' }
+    ]
+  },
+  {
+    id: 'sprint-hiit',
+    name: 'Sprint HIIT 10×30/30',
+    desc: '10 sprints van 30 seconden op 150% FTP met 30 sec herstel. Vergroot sprintvermogen.',
+    difficulty: 4,
+    type: 'sprint',
+    tss: 68,
+    baseIntervals: [
+      ...Array.from({length: 10}, (_, i) => [
+        { name: `Sprint ${i+1}`, duration: 30, power: 1.50, type: 'work' },
+        { name: 'Herstel', duration: 30, power: 0.40, type: 'rest' }
+      ]).flat().slice(0, -1)
+    ]
+  },
+  {
+    id: 'over-under',
+    name: 'Over-Under 3×9 min',
+    desc: 'Wisselende blokken onder en boven FTP. Traint lactaattolerantie en buffer capaciteit.',
+    difficulty: 3,
+    type: 'threshold',
+    tss: 82,
+    baseIntervals: [
+      ...Array.from({length: 3}, (_, block) => [
+        { name: `Under B${block+1}`, duration: 3*60, power: 0.95, type: 'work' },
+        { name: `Over B${block+1}`,  duration: 2*60, power: 1.05, type: 'work' },
+        { name: `Under B${block+1}`, duration: 3*60, power: 0.95, type: 'work' },
+        { name: `Over B${block+1}`,  duration: 1*60, power: 1.05, type: 'work' },
+        ...(block < 2 ? [{ name: 'Herstel', duration: 5*60, power: 0.55, type: 'rest' }] : [])
+      ]).flat()
+    ]
+  }
+];
+
+// ===================================================================
+// POWER ZONES
+// ===================================================================
+const ZONES = [
+  { name: 'Z1 Herstel',    min: 0,    max: 0.55, color: '#555577', label: '<55%' },
+  { name: 'Z2 Endurance',  min: 0.55, max: 0.76, color: '#4361ee', label: '55–75%' },
+  { name: 'Z3 Tempo',      min: 0.76, max: 0.88, color: '#2dc653', label: '76–87%' },
+  { name: 'Z4 Sweet Spot', min: 0.88, max: 0.95, color: '#ffd60a', label: '88–94%' },
+  { name: 'Z4 Threshold',  min: 0.95, max: 1.06, color: '#f9844a', label: '95–105%' },
+  { name: 'Z5 VO2Max',     min: 1.06, max: 1.20, color: '#ef233c', label: '106–120%' },
+  { name: 'Z6 Anaerob',    min: 1.20, max: 1.50, color: '#9b5de5', label: '121–150%' },
+  { name: 'Z7 Sprint',     min: 1.50, max: 99,   color: '#ff006e', label: '>150%' }
+];
+
+function getZone(pct) {
+  return ZONES.find(z => pct >= z.min && pct < z.max) || ZONES[0];
+}
+function getZoneForWatts(watts) {
+  return getZone(watts / app.ftp);
+}
+function getIntervalColor(interval) {
+  if (interval.type === 'warmup') return '#4361ee';
+  if (interval.type === 'cooldown') return '#4361ee';
+  if (interval.type === 'rest') return '#555577';
+  return getZone(interval.power).color;
+}
+
+// ===================================================================
+// APP STATE
+// ===================================================================
+const app = {
+  ftp: 250,
+  ftpFactor: 1.0,
+  stravaToken: localStorage.getItem('strava_token') || '',
+  stravaClientId: '',
+  stravaClientSecret: '',
+
+  // Bluetooth
+  btDevice: null,
+  bikeDataChar: null,
+  controlPointChar: null,
+  connected: false,
+  simMode: false,
+
+  // Workout
+  selectedWorkout: null,
+  includeWarmup: false,
+  includeCooldown: true,
+  currentIntervals: [],
+
+  // Training runtime
+  screen: 'setup',
+  isRunning: false,
+  isPaused: false,
+  startTime: null,
+  pauseTime: null,
+  totalPausedMs: 0,
+  intervalTimer: null,
+
+  currentIntervalIdx: 0,
+  intervalStart: null,
+
+  // Live metrics
+  power: 0,
+  cadence: 0,
+  speed: 0,
+  heartRate: 0,
+  calories: 0,
+  distance: 0,
+
+  // Data recording
+  dataPoints: [],  // { t, power, cadence, speed, hr, target }
+  intervalAvgs: [], // { name, target, actual, duration }
+
+  // Charts
+  liveChart: null,
+  summaryChart: null,
+  zonesChart: null,
+
+  // Simulation
+  simInterval: null,
+  simPower: 0,
+};
+
+// ===================================================================
+// NAVIGATION
+// ===================================================================
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+  app.screen = screenId;
+}
+
+function goToWorkoutSelect() {
+  renderWorkoutGrid();
+  document.getElementById('ftp-badge').textContent = `FTP: ${app.ftp}W`;
+  goTo('select');
+}
+
+function goToPrestart() {
+  if (!app.selectedWorkout) return;
+  buildIntervals();
+  renderPrestart();
+  goTo('prestart');
+}
+
+// ===================================================================
+// SETUP SCREEN
+// ===================================================================
+function updateFTP(val) {
+  app.ftp = parseInt(val);
+  document.getElementById('ftp-display').textContent = val;
+  updatePreFTPFactor(document.getElementById('pre-ftp-factor')?.value || 100);
+}
+
+function saveStravaToken(val) {
+  app.stravaToken = val;
+  localStorage.setItem('strava_token', val);
+}
+
+function stravaOAuth() {
+  if (!app.stravaClientId) {
+    alert('Vul eerst je Strava Client ID in.');
+    return;
+  }
+  const redirectUri = encodeURIComponent(window.location.href.split('?')[0]);
+  const url = `https://www.strava.com/oauth/authorize?client_id=${app.stravaClientId}&response_type=code&redirect_uri=${redirectUri}&scope=activity:write,activity:read_all`;
+  window.open(url, 'strava_auth', 'width=600,height=700');
+}
+
+// Check for OAuth callback code in URL
+(function checkOAuthCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code && window.opener) {
+    window.opener.postMessage({ type: 'strava_code', code }, '*');
+    window.close();
+  } else if (code) {
+    // Exchange code for token via client secret
+    const clientId = prompt('Strava Client ID:');
+    const clientSecret = prompt('Strava Client Secret:');
+    if (clientId && clientSecret) {
+      fetch('https://www.strava.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code, grant_type: 'authorization_code' })
+      }).then(r => r.json()).then(data => {
+        if (data.access_token) {
+          app.stravaToken = data.access_token;
+          localStorage.setItem('strava_token', data.access_token);
+          document.getElementById('strava-token').value = data.access_token;
+          alert('Strava verbonden!');
+        }
+      });
+    }
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+})();
+
+window.addEventListener('message', e => {
+  if (e.data?.type === 'strava_code') {
+    const { code } = e.data;
+    fetch('https://www.strava.com/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: app.stravaClientId, client_secret: app.stravaClientSecret, code, grant_type: 'authorization_code' })
+    }).then(r => r.json()).then(data => {
+      if (data.access_token) {
+        app.stravaToken = data.access_token;
+        localStorage.setItem('strava_token', data.access_token);
+        document.getElementById('strava-token').value = data.access_token;
+        alert('Strava succesvol verbonden! ✅');
+      } else {
+        alert('Strava fout: ' + JSON.stringify(data));
+      }
+    });
+  }
+});
+
+// ===================================================================
+// BLUETOOTH
+// ===================================================================
+const FTMS_SERVICE = 0x1826;
+const INDOOR_BIKE_DATA_CHAR = 0x2AD2;
+const CONTROL_POINT_CHAR = 0x2AD9;
+
+async function connectBluetooth() {
+  if (!navigator.bluetooth) {
+    alert('Web Bluetooth niet beschikbaar. Gebruik Chrome/Edge over HTTPS of localhost.');
+    return;
+  }
+  setBTStatus('connecting', 'Verbinden...');
+  try {
+    app.btDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [FTMS_SERVICE] }],
+      optionalServices: [FTMS_SERVICE, 0x1818]
+    });
+    app.btDevice.addEventListener('gattserverdisconnected', onBTDisconnected);
+    const server = await app.btDevice.gatt.connect();
+    const service = await server.getPrimaryService(FTMS_SERVICE);
+
+    app.bikeDataChar = await service.getCharacteristic(INDOOR_BIKE_DATA_CHAR);
+    app.controlPointChar = await service.getCharacteristic(CONTROL_POINT_CHAR);
+
+    await app.bikeDataChar.startNotifications();
+    app.bikeDataChar.addEventListener('characteristicvaluechanged', onBikeData);
+
+    await app.controlPointChar.startNotifications();
+    app.controlPointChar.addEventListener('characteristicvaluechanged', onControlPointResponse);
+
+    await requestFTMSControl();
+
+    app.connected = true;
+    app.simMode = false;
+    setBTStatus('connected', `Verbonden: ${app.btDevice.name || 'Elite Suito'}`);
+  } catch (err) {
+    console.error('BT error:', err);
+    setBTStatus('disconnected', 'Verbinding mislukt: ' + err.message);
+  }
+}
+
+function enableSimulation() {
+  app.simMode = true;
+  app.connected = true;
+  setBTStatus('connected', 'Simulatiemodus actief 🎮');
+  document.getElementById('mode-pill').textContent = 'SIM';
+  document.getElementById('mode-pill').className = 'status-pill sim';
+}
+
+function onBTDisconnected() {
+  app.connected = false;
+  app.simMode = false;
+  setBTStatus('disconnected', 'Verbinding verbroken');
+}
+
+function setBTStatus(state, text) {
+  const dot = document.getElementById('bt-dot');
+  const label = document.getElementById('bt-status-text');
+  dot.className = 'status-dot ' + state;
+  label.textContent = text;
+}
+
+async function requestFTMSControl() {
+  if (!app.controlPointChar || app.simMode) return;
+  const buf = new ArrayBuffer(1);
+  new DataView(buf).setUint8(0, 0x00);
+  await app.controlPointChar.writeValueWithResponse(buf);
+}
+
+async function setTargetPower(watts) {
+  watts = Math.round(Math.max(0, Math.min(2000, watts)));
+  if (app.simMode) {
+    app.simPower = watts;
+    return;
+  }
+  if (!app.controlPointChar) return;
+  const buf = new ArrayBuffer(3);
+  const view = new DataView(buf);
+  view.setUint8(0, 0x05);
+  view.setInt16(1, watts, true);
+  try {
+    await app.controlPointChar.writeValueWithResponse(buf);
+  } catch (e) {
+    console.warn('Set power error:', e);
+  }
+}
+
+function onControlPointResponse(event) {
+  // 0x80 = response, check result
+}
+
+function onBikeData(event) {
+  const data = parseIndoorBikeData(event.target.value);
+  if (data.power !== undefined)   app.power   = data.power;
+  if (data.cadence !== undefined) app.cadence = Math.round(data.cadence);
+  if (data.speed !== undefined)   app.speed   = data.speed;
+  if (data.heartRate !== undefined) app.heartRate = data.heartRate;
+  if (data.totalEnergy !== undefined) app.calories = data.totalEnergy;
+  if (data.distance !== undefined) app.distance = data.distance / 1000;
+}
+
+function parseIndoorBikeData(dataView) {
+  const view = new DataView(dataView.buffer || dataView);
+  const flags = view.getUint16(0, true);
+  let offset = 2;
+  const r = {};
+
+  if (!(flags & 0x01)) { r.speed = view.getUint16(offset, true) * 0.01; offset += 2; }
+  if (flags & 0x02)    { offset += 2; } // avg speed
+  if (flags & 0x04)    { r.cadence = view.getUint16(offset, true) * 0.5; offset += 2; }
+  if (flags & 0x08)    { offset += 2; } // avg cadence
+  if (flags & 0x10)    { r.distance = view.getUint8(offset) | (view.getUint8(offset+1)<<8) | (view.getUint8(offset+2)<<16); offset += 3; }
+  if (flags & 0x20)    { offset += 2; } // resistance
+  if (flags & 0x40)    { r.power = view.getInt16(offset, true); offset += 2; }
+  if (flags & 0x80)    { offset += 2; } // avg power
+  if (flags & 0x100)   { r.totalEnergy = view.getUint16(offset, true); offset += 5; }
+  if (flags & 0x200)   { r.heartRate = view.getUint8(offset); offset += 1; }
+  if (flags & 0x400)   { offset += 1; }
+  if (flags & 0x800)   { offset += 2; }
+  if (flags & 0x1000)  { offset += 2; }
+  return r;
+}
+
+// ===================================================================
+// WORKOUT BUILD
+// ===================================================================
+function buildIntervals() {
+  const w = app.selectedWorkout;
+  const intervals = [];
+
+  if (app.includeWarmup) {
+    intervals.push({ name: '🔥 Warming-up', duration: 10*60, power: 0.55, type: 'warmup' });
+  }
+  intervals.push(...w.baseIntervals.map(i => ({...i})));
+  if (app.includeCooldown) {
+    intervals.push({ name: '❄️ Cooling down', duration: 5*60, power: 0.40, type: 'cooldown' });
+  }
+  app.currentIntervals = intervals;
+}
+
+function totalDuration() {
+  return app.currentIntervals.reduce((s, i) => s + i.duration, 0);
+}
+
+function targetWatts(interval) {
+  return Math.round(app.ftp * interval.power * app.ftpFactor);
+}
+
+// ===================================================================
+// WORKOUT SELECT RENDER
+// ===================================================================
+function renderWorkoutGrid() {
+  const grid = document.getElementById('workout-grid');
+  grid.innerHTML = '';
+  WORKOUTS.forEach(w => {
+    const dur = w.baseIntervals.reduce((s, i) => s + i.duration, 0) + (app.includeWarmup ? 600 : 0) + 300;
+    const durMin = Math.round(dur / 60);
+    const card = document.createElement('div');
+    card.className = `workout-card diff-${w.difficulty}`;
+    card.dataset.id = w.id;
+    card.innerHTML = `
+      <div class="wc-header">
+        <div class="wc-name">${w.name}</div>
+        <div class="wc-badge badge-${w.type}">${w.type}</div>
+      </div>
+      <div class="wc-desc">${w.desc}</div>
+      <div class="wc-stats">
+        <div class="wc-stat"><strong>~${durMin} min</strong><span>Duur</span></div>
+        <div class="wc-stat"><strong>${w.tss}</strong><span>TSS</span></div>
+        <div class="wc-stat"><strong>${'★'.repeat(w.difficulty)}${'☆'.repeat(4-w.difficulty)}</strong><span>Niveau</span></div>
+      </div>
+      <div class="wc-preview"><canvas class="profile-canvas" id="wc-canvas-${w.id}"></canvas></div>
+    `;
+    card.onclick = () => selectWorkout(w.id);
+    grid.appendChild(card);
+    // Draw mini profile
+    setTimeout(() => drawProfile(document.getElementById('wc-canvas-' + w.id), w.baseIntervals), 10);
+  });
+}
+
+function selectWorkout(id) {
+  document.querySelectorAll('.workout-card').forEach(c => c.classList.remove('selected'));
+  const card = document.querySelector(`.workout-card[data-id="${id}"]`);
+  if (card) card.classList.add('selected');
+  app.selectedWorkout = WORKOUTS.find(w => w.id === id);
+  document.getElementById('btn-to-prestart').disabled = false;
+}
+
+// ===================================================================
+// PROFILE CANVAS DRAWING
+// ===================================================================
+function drawProfile(canvas, intervals, highlightIdx = -1, elapsed = 0) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || canvas.parentElement?.offsetWidth || 300;
+  const H = canvas.offsetHeight || canvas.parentElement?.offsetHeight || 50;
+  canvas.width = W;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+
+  const total = intervals.reduce((s, i) => s + i.duration, 0);
+  const maxPower = Math.max(...intervals.map(i => i.power), 1.2);
+  const pad = 4;
+
+  let x = 0;
+  intervals.forEach((interval, idx) => {
+    const w = (interval.duration / total) * W;
+    const barH = ((interval.power / maxPower) * (H - pad * 2));
+    const y = H - barH - pad;
+    ctx.fillStyle = getIntervalColor(interval);
+    if (idx === highlightIdx) {
+      ctx.globalAlpha = 1.0;
+      ctx.shadowColor = getIntervalColor(interval);
+      ctx.shadowBlur = 8;
+    } else {
+      ctx.globalAlpha = 0.75;
+      ctx.shadowBlur = 0;
+    }
+    ctx.fillRect(x, y, Math.max(w - 1, 1), barH + pad);
+    x += w;
+  });
+  ctx.globalAlpha = 1.0;
+  ctx.shadowBlur = 0;
+
+  // Progress line
+  if (elapsed > 0 && total > 0) {
+    const px = (elapsed / total) * W;
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, H);
+    ctx.stroke();
+  }
+}
+
+// ===================================================================
+// PRE-WORKOUT SCREEN
+// ===================================================================
+function renderPrestart() {
+  const w = app.selectedWorkout;
+  document.getElementById('prestart-title').textContent = w.name;
+
+  // Big profile
+  buildIntervals();
+  setTimeout(() => {
+    const canvas = document.getElementById('big-profile-canvas');
+    drawProfile(canvas, app.currentIntervals);
+  }, 50);
+
+  // Interval list
+  const list = document.getElementById('interval-list');
+  list.innerHTML = '';
+  let t = 0;
+  app.currentIntervals.forEach(interval => {
+    const watts = targetWatts(interval);
+    const pct = Math.round(interval.power * app.ftpFactor * 100);
+    const zone = getZone(interval.power);
+    const row = document.createElement('div');
+    row.className = 'interval-row';
+    row.innerHTML = `
+      <div class="interval-color" style="background:${getIntervalColor(interval)};"></div>
+      <span class="interval-name">${interval.name}</span>
+      <span class="interval-dur">${fmtTime(interval.duration)}</span>
+      <span class="interval-watts">${watts}W <span style="color:var(--text3);font-size:.72rem;font-weight:400;">${pct}%</span></span>
+    `;
+    list.appendChild(row);
+    t += interval.duration;
+  });
+
+  // Summary stats
+  const total = totalDuration();
+  const tssEst = Math.round((app.selectedWorkout.tss * app.ftpFactor * app.ftpFactor) + (app.includeWarmup ? 8 : 0) + (app.includeCooldown ? 3 : 0));
+  document.getElementById('workout-summary').innerHTML = `
+    <div class="summary-stat"><div class="val">${fmtTime(total)}</div><div class="lbl">Totale duur</div></div>
+    <div class="summary-stat"><div class="val">${tssEst}</div><div class="lbl">TSS (schatting)</div></div>
+    <div class="summary-stat"><div class="val">${app.currentIntervals.length}</div><div class="lbl">Intervallen</div></div>
+    <div class="summary-stat"><div class="val">${Math.round(app.ftp * app.ftpFactor)}W</div><div class="lbl">Effectieve FTP</div></div>
+  `;
+
+  // Toggle states
+  document.getElementById('toggle-warmup').className = 'toggle' + (app.includeWarmup ? ' on' : '');
+  document.getElementById('toggle-cooldown').className = 'toggle' + (app.includeCooldown ? ' on' : '');
+  updatePreFTPFactor(document.getElementById('pre-ftp-factor').value);
+}
+
+function toggleWarmup() {
+  app.includeWarmup = !app.includeWarmup;
+  buildIntervals();
+  renderPrestart();
+}
+function toggleCooldown() {
+  app.includeCooldown = !app.includeCooldown;
+  buildIntervals();
+  renderPrestart();
+}
+
+function updatePreFTPFactor(val) {
+  app.ftpFactor = parseInt(val) / 100;
+  const el = document.getElementById('pre-ftp-factor-val');
+  if (el) el.textContent = val + '%';
+  const ew = document.getElementById('pre-effective-watts');
+  if (ew) ew.textContent = `Effectief: ${Math.round(app.ftp * app.ftpFactor)}W op threshold`;
+  // Sync live slider too
+  const ls = document.getElementById('ftp-factor-slider');
+  if (ls) ls.value = val;
+  updateFTPFactor(val);
+}
+
+// ===================================================================
+// START TRAINING
+// ===================================================================
+function startTraining() {
+  buildIntervals();
+  if (app.currentIntervals.length === 0) return;
+
+  app.dataPoints = [];
+  app.intervalAvgs = [];
+  app.isRunning = true;
+  app.isPaused = false;
+  app.startTime = Date.now();
+  app.totalPausedMs = 0;
+  app.currentIntervalIdx = 0;
+  app.intervalStart = Date.now();
+  app.calories = 0;
+  app.distance = 0;
+
+  goTo('training');
+  document.getElementById('tb-workout-name').textContent = app.selectedWorkout.name;
+  document.getElementById('tb-total').textContent = fmtTime(totalDuration());
+
+  // Init live chart
+  initLiveChart();
+
+  // Start ticker
+  if (app.intervalTimer) clearInterval(app.intervalTimer);
+  app.intervalTimer = setInterval(tick, 250);
+
+  // Start simulation if needed
+  if (app.simMode) startSimulation();
+
+  // Set first interval power
+  setIntervalPower();
+  updateModeIndicator();
+  renderStripCanvas();
+}
+
+function setIntervalPower() {
+  if (app.currentIntervalIdx >= app.currentIntervals.length) return;
+  const interval = app.currentIntervals[app.currentIntervalIdx];
+  const watts = targetWatts(interval);
+  setTargetPower(watts);
+  updateFTPFactor(document.getElementById('ftp-factor-slider').value);
+}
+
+function updateModeIndicator() {
+  const pill = document.getElementById('mode-pill');
+  if (app.simMode) { pill.textContent = 'SIM'; pill.className = 'status-pill sim'; }
+  else if (app.isPaused) { pill.textContent = 'PAUZE'; pill.className = 'status-pill paused'; }
+  else { pill.textContent = 'ERG'; pill.className = 'status-pill erg'; }
+}
+
+// ===================================================================
+// TICK
+// ===================================================================
+function tick() {
+  if (!app.isRunning || app.isPaused) return;
+
+  const now = Date.now();
+  const elapsed = (now - app.startTime - app.totalPausedMs) / 1000;
+  const intervalElapsed = (now - app.intervalStart) / 1000;
+
+  const currentInterval = app.currentIntervals[app.currentIntervalIdx];
+  if (!currentInterval) {
+    finishTraining();
+    return;
+  }
+
+  // Record data point every second (on whole seconds)
+  const lastPoint = app.dataPoints[app.dataPoints.length - 1];
+  if (!lastPoint || elapsed - lastPoint.t >= 0.95) {
+    const target = targetWatts(currentInterval);
+    app.dataPoints.push({
+      t: elapsed,
+      power: app.power,
+      cadence: app.cadence,
+      speed: app.speed,
+      hr: app.heartRate,
+      target
+    });
+
+    // Estimate calories and distance in sim mode
+    if (app.simMode) {
+      app.calories += (app.power * 3.6 / 1000);
+      app.distance += app.speed / 3600;
+    }
+  }
+
+  // Check interval transition
+  if (intervalElapsed >= currentInterval.duration) {
+    completeInterval();
+    return;
+  }
+
+  // Update UI
+  updateTrainingUI(elapsed, intervalElapsed, currentInterval);
+  updateLiveChart();
+}
+
+function completeInterval() {
+  const interval = app.currentIntervals[app.currentIntervalIdx];
+  // Record interval average
+  const intervalPoints = app.dataPoints.filter(p =>
+    p.t >= (app.currentIntervalIdx > 0 ? app.dataPoints.findIndex(pp => pp.t >= getIntervalStartTime(app.currentIntervalIdx)) : 0)
+  );
+  const avgPower = intervalPoints.length > 0
+    ? Math.round(intervalPoints.slice(-Math.ceil(interval.duration)).reduce((s, p) => s + p.power, 0) / Math.min(intervalPoints.length, Math.ceil(interval.duration)))
+    : app.power;
+
+  app.intervalAvgs.push({
+    name: interval.name,
+    target: targetWatts(interval),
+    actual: avgPower,
+    duration: interval.duration,
+    type: interval.type
+  });
+
+  app.currentIntervalIdx++;
+  app.intervalStart = Date.now();
+
+  if (app.currentIntervalIdx >= app.currentIntervals.length) {
+    finishTraining();
+    return;
+  }
+
+  setIntervalPower();
+  renderStripCanvas();
+}
+
+function getIntervalStartTime(idx) {
+  let t = 0;
+  for (let i = 0; i < idx; i++) t += app.currentIntervals[i].duration;
+  return t;
+}
+
+// ===================================================================
+// UI UPDATE
+// ===================================================================
+function updateTrainingUI(elapsed, intervalElapsed, interval) {
+  const target = targetWatts(interval);
+  const power = app.power;
+  const delta = power - target;
+  const pct = app.power / app.ftp;
+  const zone = getZone(pct);
+
+  // Power display
+  document.getElementById('t-power').textContent = Math.round(power);
+  document.getElementById('t-power').style.color = zone.color;
+  document.getElementById('t-target-val').textContent = target + 'W';
+  document.getElementById('t-zone-bar').style.background = zone.color;
+
+  const deltaBadge = document.getElementById('t-delta');
+  deltaBadge.textContent = (delta >= 0 ? '+' : '') + Math.round(delta) + 'W';
+  deltaBadge.className = 'delta-badge ' + (Math.abs(delta) <= 10 ? 'ok' : delta > 0 ? 'over' : 'under');
+
+  document.getElementById('t-zone-dot').style.background = zone.color;
+  document.getElementById('t-zone-name').textContent = zone.name;
+  document.getElementById('t-zone-range').textContent = zone.label + ' FTP';
+
+  // Metrics
+  document.getElementById('t-cadence').textContent = app.cadence || '—';
+  document.getElementById('t-speed').textContent = app.speed.toFixed(1);
+  document.getElementById('t-hr').textContent = app.heartRate || '—';
+  document.getElementById('t-calories').textContent = Math.round(app.calories);
+  document.getElementById('t-distance').textContent = app.distance.toFixed(2);
+
+  // Times
+  document.getElementById('tb-elapsed').textContent = fmtTime(elapsed);
+  document.getElementById('t-interval-num').textContent = `Interval ${app.currentIntervalIdx + 1} / ${app.currentIntervals.length}`;
+  document.getElementById('t-interval-name').textContent = interval.name;
+  document.getElementById('t-interval-remain').textContent = fmtTime(Math.max(0, interval.duration - intervalElapsed));
+  document.getElementById('t-interval-elapsed').textContent = fmtTime(intervalElapsed);
+  document.getElementById('t-interval-total').textContent = fmtTime(interval.duration);
+
+  const pctDone = Math.min(intervalElapsed / interval.duration, 1);
+  document.getElementById('t-interval-progress').style.width = (pctDone * 100) + '%';
+  document.getElementById('t-interval-progress').style.background = getIntervalColor(interval);
+
+  const totalDur = totalDuration();
+  document.getElementById('t-total-progress').style.width = Math.min(elapsed / totalDur * 100, 100) + '%';
+  document.getElementById('t-total-elapsed').textContent = fmtTime(elapsed);
+
+  // Next interval
+  const next = app.currentIntervals[app.currentIntervalIdx + 1];
+  if (next) {
+    document.getElementById('next-interval-card').classList.remove('hidden');
+    document.getElementById('t-next-dot').style.background = getIntervalColor(next);
+    document.getElementById('t-next-name').textContent = next.name;
+    document.getElementById('t-next-watts').textContent = targetWatts(next) + 'W';
+    document.getElementById('t-next-dur').textContent = fmtTime(next.duration);
+  } else {
+    document.getElementById('next-interval-card').classList.add('hidden');
+  }
+
+  // NP / IF (simplified rolling)
+  if (app.dataPoints.length > 4) {
+    const powers = app.dataPoints.map(p => p.power).filter(p => p > 0);
+    if (powers.length > 0) {
+      const np = Math.round(Math.pow(powers.reduce((s, p) => s + Math.pow(p, 4), 0) / powers.length, 0.25));
+      document.getElementById('t-np').textContent = np;
+      document.getElementById('t-if').textContent = (np / app.ftp).toFixed(2);
+    }
+  }
+
+  // FTP factor watts display
+  const curTarget = targetWatts(interval);
+  document.getElementById('ftp-factor-watts').textContent = `→ ${curTarget}W doel`;
+
+  updateStripProgress(elapsed);
+}
+
+// ===================================================================
+// STRIP CANVAS (full workout timeline)
+// ===================================================================
+function renderStripCanvas() {
+  const canvas = document.getElementById('strip-canvas');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  drawProfile(canvas, app.currentIntervals, app.currentIntervalIdx, 0);
+}
+
+function updateStripProgress(elapsed) {
+  const canvas = document.getElementById('strip-canvas');
+  if (!canvas || canvas.width === 0) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const total = totalDuration();
+  const px = (elapsed / total) * W;
+
+  // Overlay dimming for completed part
+  drawProfile(canvas, app.currentIntervals, app.currentIntervalIdx, elapsed);
+}
+
+// ===================================================================
+// LIVE CHART
+// ===================================================================
+function initLiveChart() {
+  const ctx = document.getElementById('live-chart').getContext('2d');
+  if (app.liveChart) app.liveChart.destroy();
+  app.liveChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: 'Vermogen',
+          data: [],
+          borderColor: '#e85d04',
+          backgroundColor: 'rgba(232,93,4,0.08)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 0
+        },
+        {
+          label: 'Doel',
+          data: [],
+          borderColor: 'rgba(255,255,255,0.3)',
+          borderDash: [5, 3],
+          fill: false,
+          tension: 0,
+          borderWidth: 1.5,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { display: false },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#555577', font: { size: 10 } },
+          min: 0
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+let liveChartUpdateCounter = 0;
+function updateLiveChart() {
+  if (!app.liveChart || ++liveChartUpdateCounter % 4 !== 0) return;
+  const window = 90; // seconds
+  const recent = app.dataPoints.slice(-window * 4);
+  app.liveChart.data.labels = recent.map(p => fmtTime(p.t));
+  app.liveChart.data.datasets[0].data = recent.map(p => p.power);
+  app.liveChart.data.datasets[1].data = recent.map(p => p.target);
+  app.liveChart.update('none');
+}
+
+// ===================================================================
+// FTP FACTOR DURING TRAINING
+// ===================================================================
+function updateFTPFactor(val) {
+  app.ftpFactor = parseInt(val) / 100;
+  const valEl = document.getElementById('ftp-factor-val');
+  if (valEl) valEl.textContent = val + '%';
+  if (app.isRunning && !app.isPaused) {
+    setIntervalPower();
+  }
+}
+
+// ===================================================================
+// PAUSE / STOP
+// ===================================================================
+function pauseTraining() {
+  if (app.isPaused) return;
+  app.isPaused = true;
+  app.pauseTime = Date.now();
+  setTargetPower(0);
+  document.getElementById('btn-pause').classList.add('hidden');
+  document.getElementById('btn-resume').classList.remove('hidden');
+  updateModeIndicator();
+  if (app.simMode && app.simInterval) { clearInterval(app.simInterval); app.simInterval = null; }
+}
+
+function resumeTraining() {
+  if (!app.isPaused) return;
+  app.totalPausedMs += Date.now() - app.pauseTime;
+  app.isPaused = false;
+  document.getElementById('btn-resume').classList.add('hidden');
+  document.getElementById('btn-pause').classList.remove('hidden');
+  setIntervalPower();
+  updateModeIndicator();
+  if (app.simMode) startSimulation();
+}
+
+function confirmStop() {
+  if (confirm('Training stoppen? Je resultaten worden opgeslagen.')) {
+    stopTraining();
+  }
+}
+
+function stopTraining() {
+  app.isRunning = false;
+  if (app.intervalTimer) { clearInterval(app.intervalTimer); app.intervalTimer = null; }
+  if (app.simMode && app.simInterval) { clearInterval(app.simInterval); app.simInterval = null; }
+  setTargetPower(0);
+  finishTraining();
+}
+
+function finishTraining() {
+  app.isRunning = false;
+  if (app.intervalTimer) { clearInterval(app.intervalTimer); app.intervalTimer = null; }
+  if (app.simMode && app.simInterval) { clearInterval(app.simInterval); app.simInterval = null; }
+  setTargetPower(50); // Small resistance to cool down
+  goTo('summary');
+  renderSummary();
+}
+
+// ===================================================================
+// SIMULATION
+// ===================================================================
+function startSimulation() {
+  if (app.simInterval) clearInterval(app.simInterval);
+  app.simInterval = setInterval(() => {
+    if (!app.isRunning || app.isPaused) return;
+    const target = app.simPower || 150;
+    const noise = (Math.random() - 0.5) * 30;
+    const drift = (target - app.power) * 0.15;
+    app.power = Math.max(0, Math.round(app.power + drift + noise));
+    app.cadence = Math.round(85 + (Math.random() - 0.5) * 10);
+    app.speed = Math.round((app.power / 250 * 28 + (Math.random() - 0.5) * 2) * 10) / 10;
+    app.heartRate = Math.round(120 + (target / app.ftp) * 50 + (Math.random() - 0.5) * 8);
+  }, 500);
+}
+
+// ===================================================================
+// SUMMARY SCREEN
+// ===================================================================
+function renderSummary() {
+  const points = app.dataPoints;
+  if (points.length === 0) return;
+
+  const duration = points[points.length - 1].t;
+  const powers = points.map(p => p.power).filter(p => p > 0);
+  const avgPower = powers.length ? Math.round(powers.reduce((a,b) => a+b, 0) / powers.length) : 0;
+  const maxPower = powers.length ? Math.max(...powers) : 0;
+  const np = powers.length > 0 ? Math.round(Math.pow(powers.reduce((s, p) => s + Math.pow(Math.max(p,0), 4), 0) / powers.length, 0.25)) : 0;
+  const IF = (np / app.ftp).toFixed(2);
+  const TSS = Math.round((duration / 3600) * (np / app.ftp) * (np / app.ftp) * 100);
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box"><div class="sv">${fmtTime(duration)}</div><div class="sl">Duur</div></div>
+    <div class="stat-box"><div class="sv">${avgPower}W</div><div class="sl">Gem. vermogen</div></div>
+    <div class="stat-box"><div class="sv">${maxPower}W</div><div class="sl">Max vermogen</div></div>
+    <div class="stat-box"><div class="sv">${np}W</div><div class="sl">NP</div></div>
+    <div class="stat-box"><div class="sv">${IF}</div><div class="sl">Intensiteits factor</div></div>
+    <div class="stat-box"><div class="sv">${TSS}</div><div class="sl">TSS</div></div>
+    <div class="stat-box"><div class="sv">${Math.round(app.calories)}</div><div class="sl">Kcal</div></div>
+    <div class="stat-box"><div class="sv">${app.distance.toFixed(1)} km</div><div class="sl">Afstand</div></div>
+    <div class="stat-box"><div class="sv">${app.ftp}W</div><div class="sl">FTP</div></div>
+  `;
+
+  // Interval results
+  const list = document.getElementById('interval-results');
+  list.innerHTML = '';
+  app.intervalAvgs.forEach(ia => {
+    if (ia.type === 'rest') return;
+    const pct = ia.target > 0 ? Math.round((ia.actual / ia.target) * 100) : 100;
+    const color = getIntervalColor({ type: ia.type, power: ia.target / app.ftp });
+    const row = document.createElement('div');
+    row.className = 'ir-row';
+    row.innerHTML = `
+      <span style="min-width:120px;font-weight:500;">${ia.name}</span>
+      <div class="ir-bar-wrap"><div class="ir-bar-actual" style="width:${Math.min(pct, 100)}%;background:${color};"></div></div>
+      <span class="ir-target">${ia.target}W doel</span>
+      <span class="ir-actual" style="color:${color};">${ia.actual}W</span>
+      <span style="font-size:.75rem;color:var(--text3);">${pct}%</span>
+    `;
+    list.appendChild(row);
+  });
+
+  // Summary power chart
+  const sCtx = document.getElementById('summary-chart').getContext('2d');
+  if (app.summaryChart) app.summaryChart.destroy();
+  // Downsample for performance
+  const step = Math.max(1, Math.floor(points.length / 300));
+  const sampled = points.filter((_, i) => i % step === 0);
+
+  app.summaryChart = new Chart(sCtx, {
+    type: 'line',
+    data: {
+      labels: sampled.map(p => fmtTime(p.t)),
+      datasets: [
+        { label: 'Vermogen', data: sampled.map(p => p.power), borderColor: '#e85d04', backgroundColor: 'rgba(232,93,4,.08)', fill: true, tension: 0.3, borderWidth: 1.5, pointRadius: 0 },
+        { label: 'Doel', data: sampled.map(p => p.target), borderColor: 'rgba(255,255,255,.25)', borderDash: [4,2], fill: false, tension: 0, borderWidth: 1, pointRadius: 0 }
+      ]
+    },
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: '#555577', maxTicksLimit: 8, font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#555577', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' }, min: 0 }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Zones pie chart
+  const zoneTimes = ZONES.map(() => 0);
+  points.forEach(p => {
+    const zoneIdx = ZONES.findIndex(z => p.power/app.ftp >= z.min && p.power/app.ftp < z.max);
+    if (zoneIdx >= 0) zoneTimes[zoneIdx] += 0.25;
+  });
+  const zCtx = document.getElementById('zones-chart').getContext('2d');
+  if (app.zonesChart) app.zonesChart.destroy();
+  app.zonesChart = new Chart(zCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ZONES.map(z => z.name),
+      datasets: [{ data: zoneTimes, backgroundColor: ZONES.map(z => z.color), borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9999bb', font: { size: 10 }, boxWidth: 10 } }
+      }
+    }
+  });
+}
+
+// ===================================================================
+// TCX EXPORT
+// ===================================================================
+function generateTCX() {
+  const startTime = new Date(app.startTime);
+  const points = app.dataPoints;
+  let totalDist = 0;
+  let trackpoints = '';
+
+  points.forEach((p, i) => {
+    const t = new Date(app.startTime + p.t * 1000).toISOString();
+    totalDist += (p.speed / 3600) * (i > 0 ? p.t - points[i-1].t : 0) * 1000;
+    trackpoints += `
+      <Trackpoint>
+        <Time>${t}</Time>
+        <DistanceMeters>${totalDist.toFixed(1)}</DistanceMeters>
+        ${p.hr ? `<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>` : ''}
+        ${p.cadence ? `<Cadence>${p.cadence}</Cadence>` : ''}
+        <Extensions>
+          <TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2">
+            <Speed>${(p.speed / 3.6).toFixed(2)}</Speed>
+            <Watts>${p.power}</Watts>
+          </TPX>
+        </Extensions>
+      </Trackpoint>`;
+  });
+
+  const dur = points.length > 0 ? points[points.length-1].t : 0;
+  const powers = points.map(p => p.power).filter(p => p > 0);
+  const avgPower = powers.length ? Math.round(powers.reduce((a,b) => a+b,0)/powers.length) : 0;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">
+  <Activities>
+    <Activity Sport="Biking">
+      <Id>${startTime.toISOString()}</Id>
+      <Lap StartTime="${startTime.toISOString()}">
+        <TotalTimeSeconds>${Math.round(dur)}</TotalTimeSeconds>
+        <DistanceMeters>${totalDist.toFixed(1)}</DistanceMeters>
+        <Calories>${Math.round(app.calories)}</Calories>
+        <Intensity>Active</Intensity>
+        <TriggerMethod>Manual</TriggerMethod>
+        <Track>${trackpoints}
+        </Track>
+        <Extensions>
+          <LX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2">
+            <AvgWatts>${avgPower}</AvgWatts>
+            <MaxWatts>${Math.max(...powers)}</MaxWatts>
+          </LX>
+        </Extensions>
+      </Lap>
+    </Activity>
+  </Activities>
+</TrainingCenterDatabase>`;
+}
+
+function downloadTCX() {
+  const tcx = generateTCX();
+  const blob = new Blob([tcx], { type: 'application/xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `training_${new Date(app.startTime).toISOString().slice(0,16).replace(/:/g,'-')}.tcx`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ===================================================================
+// STRAVA UPLOAD
+// ===================================================================
+async function uploadToStrava() {
+  if (!app.stravaToken) {
+    alert('Geen Strava token. Vul je Strava access token in op de instellingenpagina.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-strava-upload');
+  const status = document.getElementById('upload-status');
+  btn.disabled = true;
+  btn.textContent = '⏳ Uploaden...';
+  status.style.display = 'none';
+
+  try {
+    const tcx = generateTCX();
+    const blob = new Blob([tcx], { type: 'application/xml' });
+    const formData = new FormData();
+    formData.append('file', blob, 'training.tcx');
+    formData.append('data_type', 'tcx');
+    formData.append('activity_type', 'ride');
+    formData.append('name', app.selectedWorkout?.name || 'Elite Suito Training');
+    formData.append('description', `ERG training via Elite Suito app. FTP: ${app.ftp}W, Factor: ${Math.round(app.ftpFactor*100)}%`);
+
+    const resp = await fetch('https://www.strava.com/api/v3/uploads', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${app.stravaToken}` },
+      body: formData
+    });
+
+    const data = await resp.json();
+    if (data.id || data.activity_id) {
+      status.className = 'upload-status success';
+      status.textContent = '✅ Geüpload naar Strava! Activiteit wordt verwerkt.';
+      status.style.display = 'block';
+    } else {
+      throw new Error(data.error || data.message || JSON.stringify(data));
+    }
+  } catch (e) {
+    status.className = 'upload-status error';
+    status.textContent = '❌ Upload mislukt: ' + e.message;
+    status.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span style="font-size:1.3rem;">🟠</span> Upload naar Strava';
+  }
+}
+
+// ===================================================================
+// SCREENSHOT
+// ===================================================================
+async function takeScreenshot() {
+  const target = document.getElementById('screenshot-target');
+  try {
+    const canvas = await html2canvas(target, { backgroundColor: '#13131f', scale: 2 });
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `training_${new Date().toISOString().slice(0,10)}.png`;
+    a.click();
+  } catch (e) {
+    alert('Screenshot mislukt: ' + e.message);
+  }
+}
+
+// ===================================================================
+// UTILS
+// ===================================================================
+function fmtTime(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+// ===================================================================
+// INIT
+// ===================================================================
+(function init() {
+  // Load saved values
+  const savedToken = localStorage.getItem('strava_token');
+  if (savedToken) {
+    document.getElementById('strava-token').value = savedToken;
+    app.stravaToken = savedToken;
+  }
+
+  const savedFTP = localStorage.getItem('ftp');
+  if (savedFTP) {
+    app.ftp = parseInt(savedFTP);
+    document.getElementById('ftp-slider').value = app.ftp;
+    document.getElementById('ftp-display').textContent = app.ftp;
+  }
+
+  // Save FTP on change
+  document.getElementById('ftp-slider').addEventListener('change', () => {
+    localStorage.setItem('ftp', app.ftp);
+  });
+
+  // Handle resize for strip canvas
+  window.addEventListener('resize', () => {
+    if (app.screen === 'training') renderStripCanvas();
+  });
+})();
+</script>
+</body>
+</html>
